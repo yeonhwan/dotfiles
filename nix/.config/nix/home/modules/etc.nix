@@ -2,9 +2,11 @@
 {
   programs.git = {
     enable = true;
-    userName = "yeonhwan";
-    userEmail = "yeonhwan619@gmail.com";
-    extraConfig = {
+    settings = {
+      user = {
+        email = "yeonhwan619@gmail.com";
+        name = "yeonhwan";
+      };
       init.defaultBranch = "main";
       pull.rebase = true;
       merge.tool = "nvimdiff";

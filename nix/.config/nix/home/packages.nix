@@ -21,7 +21,7 @@
     fzf
     yazi
     zoxide
-    thefuck
+    pay-respects
     tldr
     ripgrep
     tmux

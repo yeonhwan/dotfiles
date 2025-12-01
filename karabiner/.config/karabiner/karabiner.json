@@ -70,7 +70,8 @@
                         "product_id": 22,
                         "vendor_id": 1278
                     },
-                    "ignore": false
+                    "ignore": false,
+                    "treat_as_built_in_keyboard": true
                 }
             ],
             "name": "Default profile",

@@ -13,6 +13,7 @@
      name = "${username}";
      home = "/Users/${username}";
    };
+  users.users.root.home = lib.mkForce "/var/root";
 
   # do garbage collection weekly to keep disk usage low
   nix.gc = {

@@ -1,7 +1,8 @@
-{pkgs, ... }:
+{pkgs, username, ... }:
 {
   system = {
     stateVersion = 5;
+    primaryUser = username;
     defaults = {
       # Darwin system configuration
       NSGlobalDomain = {
@@ -24,7 +25,6 @@
           show-recents = false;
           persistent-apps = [
           "System/Applications/Music.app"
-          "System/Applications/Messages.app"
           "Applications/KakaoTalk.app"
           "Applications/Arc.app"
           "Applications/Ghostty.app"
