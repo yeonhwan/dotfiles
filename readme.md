@@ -2,126 +2,140 @@
 
 ## 0. Clone the Repository
 
-Clone your dotfiles repository to the desired location on your system:
-
 ```bash
 git clone git@github.com:yeonhwan/dotfiles.git ~/dotfiles
-# if you have not set up SSH keys, use HTTPS
-git clone https://github.com/LnL7/nix-darwin.git ~/dotfiles
+# if SSH keys are not set up yet
+git clone https://github.com/yeonhwan/dotfiles.git ~/dotfiles
 ```
 
 ## 1. Install Nix
 
-Follow the Nix installation process as described on the official website: <https://nixos.org/download/>.
-
-Alternatively, you can use the following command:
+Follow the official installer at <https://nixos.org/download/>, or:
 
 ```bash
 sh <(curl -L https://nixos.org/nix/install)
 ```
 
-## 2. Build the Flake
+This installs Nix in multi-user (daemon) mode, which is what this configuration expects.
 
-Build and apply the `nix-darwin` configuration using your `flake.nix`:
+## 2. Bootstrap nix-darwin
+
+`nix-command` and `flakes` must be enabled before the first build. On a fresh machine there is
+no `/etc/nix/nix.conf` yet, so pass the features as flags for this one command:
 
 ```bash
-# you should enable nix flake and nix-command first
-
-mkdir -p ~/.config/nix && echo 'experimental-features = nix-command flakes' >> ~/.config/nix/nix.conf
-
-# this is the default flake for all environments (not plan to support multiple environments yet)
-nix run nix-darwin -- switch --impure --flake ~/.dotfiles/nix/.config/nix#default
+sudo nix --extra-experimental-features "nix-command flakes" \
+  run nix-darwin -- switch --flake ~/dotfiles/nix/.config/nix#default
 ```
+
+Notes:
+
+- `sudo` is required. nix-darwin runs the entire activation as root as of 25.05.
+- Do **not** put `experimental-features` in `~/.config/nix/nix.conf`. Under `sudo`, Nix falls back
+  to root's home (`/var/root`) and never reads it — this produces a confusing
+  `nix-command is disabled` error. After the first successful build, `nix.settings.experimental-features`
+  in the flake takes over.
+- Do **not** use `--impure`. `username` and `system` are hardcoded in `flake.nix`.
+
+### If activation aborts on `/etc`
+
+```
+error: Unexpected files in /etc, aborting activation
+```
+
+nix-darwin refuses to overwrite files it did not create. Back them up and retry:
+
+```bash
+sudo mv /etc/nix/nix.conf /etc/nix/nix.conf.before-nix-darwin
+sudo mv /etc/bashrc      /etc/bashrc.before-nix-darwin
+sudo mv /etc/zshrc       /etc/zshrc.before-nix-darwin
+```
+
+On a managed/corporate machine, diff these first — proxy settings, internal CA certs, or PATH
+entries injected by IT will be replaced by the nix-darwin symlinks.
 
 ## 3. Stow Dotfiles
 
-Use GNU Stow to link your dotfiles to their appropriate locations in the home directory:
+Each top-level directory in `~/dotfiles` is a stow package whose internal structure is mirrored
+into `$HOME`.
 
-- To stow all configurations at once:
+```bash
+cd ~/dotfiles
+stow -n -v */   # dry run — always check this first
+stow */         # apply all packages
+stow nvim nix   # or apply specific ones
+```
 
-  ```bash
-  cd ~/dotfiles
-  stow .
-  ```
-
-- To stow specific configurations (e.g., Neovim and Nix only):
-
-  ```bash
-  stow nvim nix
-  ```
+Do **not** run `stow .`. That treats the repo root as a single package and symlinks the package
+directories themselves into `$HOME` (`~/nvim`, `~/nix`, …). The trailing slash in `*/` matches
+directories only, keeping `README.md` and friends out of it.
 
 ## Verifications
 
-After completing the steps, verify the setup:
+```bash
+nix --version
+darwin-rebuild --version
+ls -la ~/.zshrc          # should point into /nix/store — proves home-manager ran
+ls -la /nix/var/nix/profiles/system*   # generation count
+```
 
-1. Check the Nix installation:
+If `~/.zshrc` is missing, home-manager did not run. It is the **last** stage of activation, so any
+earlier failure — most commonly Homebrew or `mas` — silently skips it. Check the tail of the build
+log for `Activating home-manager configuration for <user>`.
 
-   ```bash
-   nix --version
-   ```
+## Daily Use
 
-2. Verify that `nix-darwin` is installed and functioning:
+```bash
+# rebuild after config changes
+sudo darwin-rebuild switch --flake ~/dotfiles/nix/.config/nix#default
+# or the shell alias
+buildflake
 
-   ```bash
-   darwin-rebuild --version
-   ```
+# update inputs, then rebuild (brew packages update during activation)
+nix flake update
 
-3. Confirm that GNU Stow has correctly applied the dotfiles by inspecting your home directory.
+# garbage collect
+sudo nix-collect-garbage -d && nix-collect-garbage -d
+
+# rollback: checkout an older commit and rebuild
+```
+
+Always build against the real path (`~/dotfiles/nix/.config/nix`), not the stowed symlink at
+`~/.config/nix`. Pick one and stay consistent.
+
+Update inputs quarterly. Going six months between updates means absorbing several breaking
+changes at once, which makes failures much harder to isolate.
 
 ## Notes and Troubleshooting
 
-1. **Using `darwin-rebuild` Instead of `nix run`**:
-   After the initial `nix-darwin` setup, you can use the following command to rebuild and apply configuration changes:
-   _Note_ : --impure flag is needed to access system enviornment variables
+**Homebrew is not installed**
 
-   ```bash
-   darwin-rebuild switch --impure --flake ~/.dotfiles/nix
+```bash
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+```
 
-   # can use shell alias after building the flake
-   buildflake
-   ```
+**Brew package error mentioning `Application.app`**
 
-2. **Homebrew is not installed**:
+Delete the app from `/Applications` and let brew reinstall it. `mas` (App Store) failures are
+also common on managed machines — a failure here aborts activation before home-manager.
 
-   if the nix-darwin doesn't install homebrew, you can install it manually by running the following command:
+**SSH key issues with Git**
 
-   ```bash
-     /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-   ```
+```bash
+ssh -T git@github.com
+```
 
-3. **Preview Stow Changes**:
-   Before applying `stow`, preview the changes to avoid overwriting existing files:
+**Xcode CLI tools missing**
 
-   ```bash
-   stow --no .
-   ```
+```bash
+xcode-select --install
+```
 
-4. **SSH Key Issues with Git**:
-   Ensure your SSH keys are properly set up for GitHub. Test them with:
+**`$HOME is not owned by you` warning**
 
-   ```bash
-   ssh -T git@github.com
-   ```
+Harmless. Under `sudo`, Nix ignores `$HOME` and uses the passwd entry instead. It only matters
+because it explains why per-user `nix.conf` is not read — see step 2.
 
-5. **If you encounter Brew package error with Application.app**:
+**`Git tree is dirty` warning**
 
-   Delete the Application.app from the /Applications directory and reinstall the package with brew.
-
-6. **Commands**:
-
-   ```bash
-    # Update packages and rebuild the flake (brew packages are updated when rebuilding is done)
-    nix flake update
-    # Garbage Collecting
-    sudo nix-collect-garbage -d
-
-    # Rollback to certain version
-    # switch to certain commit and rebuild the system
-   ```
-
-7. **If xCode is not installed**
-
-   ```bash
-   xcode-select --install
-
-   ```
+Harmless. Uncommitted changes mean `system.configurationRevision` records `dirtyRev`.

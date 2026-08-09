@@ -8,7 +8,7 @@ font-feature = liga
 
 
 # systems
-theme = /Applications/Ghostty.app/Contents/Resources/ghostty/themes/nord-wave
+theme = Nord Wave
 macos-titlebar-style = hidden
 macos-option-as-alt = true
 
@@ -21,7 +21,6 @@ keybind = super+;=resize_split:left,10
 keybind = super+,=open_config
 
 # window
-window-decoration = none
 window-padding-x = 10
 window-padding-y = 10
 background-opacity = 0.7

@@ -1,7 +1,5 @@
-
-# Build darwin flake using:
-# $ darwin-rebuild build --impure --flake 
-
+# Build:
+#   sudo darwin-rebuild switch --flake ~/dotfiles/nix/.config/nix#default
 {
   description = "YH nix-darwin system flake";
 
@@ -16,30 +14,24 @@
   outputs = inputs@{ self, nix-darwin, nixpkgs, home-manager, ... }:
 
   let
-    username = builtins.getEnv "USER";
-    useremail = "yeonhwan619@gmail.com";
-    system = builtins.currentSystem;
-    hostname = "YH-macbook";
+    profile = import ./profile.nix;
+    inherit (profile) username hostname useremail system;
 
-    specialArgs = inputs // { 
-      inherit username hostname useremail system;
+    specialArgs = inputs // {
+      inherit username hostname useremail system profile;
       lib = nixpkgs.lib;
     };
-  in 
+  in
 
   {
     darwinConfigurations = {
       default = nix-darwin.lib.darwinSystem {
         inherit system specialArgs;
-        modules = [ 
-          # nix & system base configuration
+        modules = [
           ./darwin/nix-core.nix
-          # darwin system configuration 
           ./darwin/system.nix
-          # brew
           ./darwin/brew.nix
-          # user level & packages configuration
-          home-manager.darwinModules.home-manager 
+          home-manager.darwinModules.home-manager
           {
             home-manager = {
               useGlobalPkgs = true;

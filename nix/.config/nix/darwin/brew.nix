@@ -13,7 +13,6 @@
         masApps = {
           Magnet = 441258766;
           Dropover = 1355679052;
-          MinimaList = 1387764101;
           "카카오톡" = 869223134;
         };
 
