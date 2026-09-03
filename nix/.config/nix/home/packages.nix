@@ -41,6 +41,14 @@
     lazydocker
     bun
     tokei
+    jq
+    yq-go
+    delta
+    pgcli
+    mycli
+    k9s
+    ngrok
+    hyperfine
 
     # misc
     btop

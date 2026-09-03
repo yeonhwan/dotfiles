@@ -10,6 +10,13 @@
       init.defaultBranch = "main";
       pull.rebase = true;
       merge.tool = "nvimdiff";
+      merge.conflictstyle = "zdiff3";
+      core.pager = "delta";
+      interactive.diffFilter = "delta --color-only";
+      delta = {
+        navigate = true;
+        line-numbers = true;
+      };
     };
   };
 

@@ -29,6 +29,8 @@
           "mysql"
           "docker-compose"
           "colima"
+          "kubernetes-cli"
+          "helm"
           "fonttools"
           "rbenv"
           "watchman"
@@ -53,6 +55,8 @@
           "notion"
           "zulu@17"
           "android-studio"
+          "vorssaint"
+          "wireshark-app"
         ];
     };
 
