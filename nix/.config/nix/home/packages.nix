@@ -49,11 +49,14 @@
     k9s
     ngrok
     hyperfine
+    just
+    nil # nix lsp (prebuilt via binary cache; mason build fails)
 
     # misc
     btop
     cmatrix
     fastfetch
     ffmpeg-full
+    imagemagick
   ];
 }

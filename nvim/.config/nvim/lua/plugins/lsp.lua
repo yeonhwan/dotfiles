@@ -13,12 +13,16 @@ return {
     "neovim/nvim-lspconfig",
     opts = {
       diagnostics = {
+        -- rendered by tiny-inline-diagnostic instead
+        virtual_text = false,
         float = {
           border = "rounded",
         },
       },
       servers = {
         emmet_language_server = {},
+        -- nil comes from nixpkgs (prebuilt); mason's cargo build fails
+        nil_ls = { mason = false },
       },
     },
   },

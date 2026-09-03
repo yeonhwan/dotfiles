@@ -5,6 +5,19 @@ return {
     priority = 1000,
     lazy = false,
     opts = {
+      -- no smooth-scroll animation
+      scroll = { enabled = false },
+      -- inline image rendering (ghostty kitty-graphics; needs imagemagick)
+      image = {
+        -- show doc images as a hover float instead of inline (keeps code visible)
+        doc = { inline = false },
+        -- default list + svg (list is replaced wholesale, not merged)
+        formats = {
+          "png", "jpg", "jpeg", "gif", "bmp", "webp", "tiff", "heic",
+          "avif", "mp4", "mov", "avi", "mkv", "webm", "pdf", "icns",
+          "svg",
+        },
+      },
       dashboard = {
         preset = {
           header = [[ 
