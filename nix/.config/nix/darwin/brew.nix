@@ -32,10 +32,6 @@
           "fonttools"
           "rbenv"
           "watchman"
-          {
-            name = "neovim";
-            args = [ "HEAD" ];
-          }
         ];
 
         casks = [

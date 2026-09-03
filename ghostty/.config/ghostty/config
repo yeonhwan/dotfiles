@@ -8,7 +8,7 @@ font-feature = liga
 
 
 # systems
-theme = Nord Wave
+theme = nord-wave
 macos-titlebar-style = hidden
 macos-option-as-alt = true
 

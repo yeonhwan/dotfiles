@@ -1,7 +1,17 @@
-{ pkgs, self, username, lib, ... }:
+{ pkgs, self, username, lib, neovim-nightly-overlay, ... }:
 {
   # Necessary for using flakes on this system.
   nix.settings.experimental-features = "nix-command flakes";
+
+  # binary cache for neovim-nightly (avoids building nvim from source)
+  nix.settings.substituters = [
+    "https://cache.nixos.org"
+    "https://nix-community.cachix.org"
+  ];
+  nix.settings.trusted-public-keys = [
+    "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
+    "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
+  ];
   nix.package = pkgs.nix;
 
   # nixpkgs
@@ -23,12 +33,15 @@
 
   # Set basic system environment.
   environment = {
-    systemPackages = with pkgs; [ 
-      neovim 
+    systemPackages = [
+      # nightly pinned by flake.lock; bump with:
+      #   nix flake lock --update-input neovim-nightly-overlay
+      neovim-nightly-overlay.packages.${pkgs.system}.default
+    ] ++ (with pkgs; [
       git
       home-manager
       libiconv
-    ];
+    ]);
     shells = [ pkgs."zsh" ];
     systemPath = [
       "/opt/homebrew/bin"
