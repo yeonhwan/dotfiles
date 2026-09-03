@@ -26,7 +26,7 @@
       ".." = "cd ..";
       dotconfig = "cd ~/dotfiles/ && nvim";
       vim = "nvim";
-      buildflake = "sudo USER=$USER darwin-rebuild switch --impure --flake \"$(readlink -f ~/.config/nix)\"#default";
+      buildflake = "sudo darwin-rebuild switch --flake ~/dotfiles/nix/.config/nix#default";
       # garbage collect twice as sudo & user
       nixgc = "sudo nix-collect-garbage -d && nix-collect-garbage -d";
       ls = "eza --icons=always";
@@ -68,9 +68,6 @@
 
       # zoxide
       eval "$(zoxide init zsh)"
-
-      # autojump
-      [[ -s `brew --prefix`/etc/autojump.sh ]] && . `brew --prefix`/etc/autojump.sh
 
       # yazi function
       function yy() {

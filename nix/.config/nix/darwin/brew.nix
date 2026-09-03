@@ -11,14 +11,12 @@
 
         # App Store
         masApps = {
-          Magnet = 441258766;
           Dropover = 1355679052;
           "카카오톡" = 869223134;
         };
 
         taps = [
           "nikitabobko/tap"
-          "oven-sh/bun"
         ];
 
         brews = [
@@ -43,7 +41,6 @@
         casks = [
           "aerospace"
           "raycast"
-          "kitty"
           "visual-studio-code"
           "arc"
           "google-chrome"
@@ -53,10 +50,9 @@
           "karabiner-elements"
           "obs"
           "ghostty"
-          "pgadmin4"
           "dbeaver-community"
           "discord"
-          "docker"
+          "docker-desktop"
           "shottr"
           "notion"
           "zulu@17"

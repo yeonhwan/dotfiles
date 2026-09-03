@@ -13,7 +13,6 @@
     mkcert
 
     # terminal
-    autojump
     bat
     eza
     fd
