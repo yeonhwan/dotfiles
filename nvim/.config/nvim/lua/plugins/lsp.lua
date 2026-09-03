@@ -17,6 +17,9 @@ return {
           border = "rounded",
         },
       },
+      servers = {
+        emmet_language_server = {},
+      },
     },
   },
   -- luasnip

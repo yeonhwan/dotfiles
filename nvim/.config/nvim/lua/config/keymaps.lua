@@ -40,10 +40,6 @@ Map("n", "<C-w>e", "<C-w>=")
 Map("n", "<C-l>", ":BufferLineCycleNext<CR>")
 Map("n", "<C-h>", ":BufferLineCyclePrev<CR>")
 
--- Remap Jump movements
-Map("n", "H", "H")
-Map("n", "L", "L")
-
 -- Jump pages
 Map("n", "gj", "ztM")
 Map("n", "gk", "zbM")
