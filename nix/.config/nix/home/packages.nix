@@ -51,6 +51,7 @@
     hyperfine
     just
     nil # nix lsp (prebuilt via binary cache; mason build fails)
+    statix # nix linter used by lazyvim lang.nix extra
 
     # misc
     btop
