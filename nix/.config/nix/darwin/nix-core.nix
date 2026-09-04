@@ -1,47 +1,39 @@
-{ pkgs, self, username, lib, neovim-nightly-overlay, ... }:
+{ pkgs, self, username, lib, ... }:
 {
   # Necessary for using flakes on this system.
   nix.settings.experimental-features = "nix-command flakes";
-
-  # binary cache for neovim-nightly (avoids building nvim from source)
-  nix.settings.substituters = [
-    "https://cache.nixos.org"
-    "https://nix-community.cachix.org"
-  ];
-  nix.settings.trusted-public-keys = [
-    "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
-    "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
-  ];
   nix.package = pkgs.nix;
 
-  # nixpkgs
   nixpkgs.hostPlatform = "aarch64-darwin";
   nixpkgs.config.allowUnfree = true;
 
-  # Add user to the system.
-   users.users.${username} = {
-     name = "${username}";
-     home = "/Users/${username}";
-   };
+  # 26.05 의 statix 는 스냅샷 테스트(empty_list_concat)가 upstream 에서 깨져 있고
+  # 캐시에도 없어 소스 빌드로 넘어가 실패한다. 릴리스 올릴 때 아직 필요한지 확인할 것.
+  nixpkgs.overlays = [
+    (final: prev: {
+      statix = prev.statix.overrideAttrs (_: { doCheck = false; });
+    })
+  ];
+
+  users.users.${username} = {
+    name = "${username}";
+    home = "/Users/${username}";
+  };
   users.users.root.home = lib.mkForce "/var/root";
 
-  # do garbage collection weekly to keep disk usage low
+  # 주 1회 GC (nix-darwin 기본 주기)
   nix.gc = {
     automatic = lib.mkDefault true;
     options = lib.mkDefault "--delete-older-than 7d";
   };
 
-  # Set basic system environment.
   environment = {
-    systemPackages = [
-      # nightly pinned by flake.lock; bump with:
-      #   nix flake lock --update-input neovim-nightly-overlay
-      neovim-nightly-overlay.packages.${pkgs.system}.default
-    ] ++ (with pkgs; [
+    systemPackages = with pkgs; [
+      neovim
       git
       home-manager
       libiconv
-    ]);
+    ];
     shells = [ pkgs."zsh" ];
     systemPath = [
       "/opt/homebrew/bin"
