@@ -62,6 +62,9 @@
       "wireshark-app"
       "claude-code"
       "postman"
+      "datagrip"
+      "zen"
+      "herdr-app"
     ];
   };
 }
