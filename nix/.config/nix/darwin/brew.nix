@@ -37,10 +37,15 @@
       "fonttools"
       "rbenv"
       "watchman"
+      "cocoapods"
+      "souffle"
+      "swi-prolog"
+      "cliclick" # omniwm init.luau 에서 모니터 전환 시 마우스 이동
     ];
 
     casks = [
       "aerospace"
+      "omniwm"
       "raycast"
       "visual-studio-code"
       "arc"

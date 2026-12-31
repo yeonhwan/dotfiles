@@ -1,7 +1,14 @@
-{ pkgs, self, username, lib, ... }:
+{ pkgs, self, username, lib, flox, ... }:
 {
   # Necessary for using flakes on this system.
   nix.settings.experimental-features = "nix-command flakes";
+
+  # flox 바이너리 캐시. 없으면 flox 와 패치된 nix 를 소스에서 빌드한다
+  nix.settings.extra-substituters = [ "https://cache.flox.dev" ];
+  nix.settings.extra-trusted-public-keys = [
+    "flox-cache-public-1:7F4OyH7ZCnFhcze3fJdfyXYLQw/aV7GEed86nQ7IsOs="
+    "floxhub-1:0QOAlcobcEvq1mqEf4qAYCaWnTTOXpyoRv/PmqfSixM="
+  ];
   nix.package = pkgs.nix;
 
   nixpkgs.hostPlatform = "aarch64-darwin";
@@ -33,6 +40,7 @@
       git
       home-manager
       libiconv
+      flox.packages.${pkgs.stdenv.hostPlatform.system}.default
     ];
     shells = [ pkgs."zsh" ];
     systemPath = [

@@ -11,9 +11,15 @@
     nix-darwin.inputs.nixpkgs.follows = "nixpkgs";
     home-manager.url = "github:nix-community/home-manager/release-26.05";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
+
+    # stable 에 없는 최신 버전이 필요한 패키지만 overlay 로 가져온다.
+    nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
+
+    # flox 는 nixpkgs 에 없어서 자체 flake 로 받는다. 바이너리는 cache.flox.dev (darwin/nix-core.nix)
+    flox.url = "github:flox/flox/latest";
   };
 
-  outputs = inputs@{ self, nix-darwin, nixpkgs, home-manager, ... }:
+  outputs = inputs@{ self, nix-darwin, nixpkgs, nixpkgs-unstable, home-manager, ... }:
 
   let
     profile = import ./profile.nix;
@@ -33,6 +39,11 @@
           ./darwin/nix-core.nix
           ./darwin/system.nix
           ./darwin/brew.nix
+          {
+            nixpkgs.overlays = [
+              (import ./overlays/unstable.nix nixpkgs-unstable.legacyPackages.${system})
+            ];
+          }
           home-manager.darwinModules.home-manager
           {
             home-manager = {

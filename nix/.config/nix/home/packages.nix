@@ -7,8 +7,7 @@
     cowsay 
 
     # environment
-    stow 
-    gcc
+    stow
     cargo
     mkcert
 
